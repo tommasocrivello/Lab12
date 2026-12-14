@@ -56,8 +56,11 @@ class Controller:
         minori, maggiori = self._model.count_edges_by_threshold(soglia)
         self._view.lista_visualizzazione_2.controls.clear()
         self._view.lista_visualizzazione_2.controls.append(ft.Text(f"Archi < {soglia}: {minori}, Archi > {soglia}: {maggiori}"))
+        self._view.pulsante_cammino_minimo.disabled = False
         self._view.page.update()
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
+    def handle_cammino_minimo(self,e):
+
 

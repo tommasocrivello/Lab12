@@ -1,9 +1,13 @@
 import networkx as nx
+from database.dao import DAO
 
 class Model:
     def __init__(self):
         """Definire le strutture dati utili"""
         # TODO
+        self.G = nx.Graph()  # [GRAFO] Non orientato e pesato
+        self._magazzini = []
+        self._id_map = {}  # [ID MAP] {id: Magazzino}
 
     def build_weighted_graph(self, year: int):
         """
@@ -12,6 +16,21 @@ class Model:
         Il peso del grafo è dato dal prodotto "distanza * fattore_strada"
         """
         # TODO
+        self.G.clear()  # [CLEAR] Reset se l'utente cambia anno
+
+        self._magazzini = DAO.read_all_magazzini()
+        for m in self._magazzini:
+            self._id_map[m.id] = m
+
+        fattori = {"autostrada": 1.0, "statale": 1.5, "sterrata": 2.0}
+
+        rotte = DAO.read_rotte_by_year(year)
+        for r in rotte:
+            u = self._id_map[r.id_magazzino1]
+            v = self._id_map[r.id_magazzino2]
+            peso = float(r.distanza) * fattori[r.tipo_strada]  # [DECIMAL] Cast obbligatorio
+            self.G.add_edge(u, v, weight=peso)  # [WEIGHT] Chiave standard NetworkX
+            #Nessun return
 
     def get_edges_weight_min_max(self):
         """
@@ -20,6 +39,15 @@ class Model:
         :return: il peso massimo degli archi nel grafo
         """
         # TODO
+        if self.G.number_of_edges() == 0:
+            return None, None
+
+        pesi = []
+        for u, v, p in self.G.edges(data="weight"):
+            pesi.append(p)
+
+        return min(pesi), max(pesi)
+
 
     def count_edges_by_threshold(self, soglia):
         """
@@ -29,6 +57,15 @@ class Model:
         :return maggiori: archi con peso > soglia
         """
         # TODO
+        minori = 0
+        maggiori = 0
+        for u, v, p in self.G.edges(data="weight"):
+            if p < soglia:
+                minori += 1
+            elif p > soglia:
+                maggiori += 1
+
+        return minori, maggiori
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
