@@ -16,4 +16,4 @@ class Magazzino:
         return hash(self.id)
 
     def __str__(self):
-        return f"[{self.id}])"
+        return f"[{self.id}] {self.nome} ({self.citta})"
