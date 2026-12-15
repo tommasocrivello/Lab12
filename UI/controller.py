@@ -61,34 +61,33 @@ class Controller:
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
-    def handle_cammino_minimo(self,e):
-        def handle_cammino_minimo(self, e):
-            try:
-                soglia = float(self._view.txt_soglia.value)
-            except (ValueError, TypeError):
-                self._view.show_alert("Inserisci un numero valido per la soglia.")
-                return
+    def handle_cammino_minimo(self, e):
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except (ValueError, TypeError):
+            self._view.show_alert("Inserisci un numero valido per la soglia.")
+            return
 
-            percorso_rec, peso_rec = self._model.get_shortest_path_recursive(soglia)
-            percorso_nx, peso_nx = self._model.get_shortest_path_nx(soglia)
-            print(f"[REC] peso={peso_rec:.2f} | [NX] peso={peso_nx:.2f}")  # [VERIFICA] Devono combaciare
+        percorso_rec, peso_rec = self._model.get_shortest_path_recursive(soglia)
+        percorso_nx, peso_nx = self._model.get_shortest_path_nx(soglia)
+        print(f"[REC] peso={peso_rec:.2f} | [NX] peso={peso_nx:.2f}")  # [VERIFICA] Devono combaciare
 
-            self._view.lista_visualizzazione_3.controls.clear()
-            if not percorso_rec:
+        self._view.lista_visualizzazione_3.controls.clear()
+        if not percorso_rec:
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text("Nessun cammino valido trovato.")
+            )
+        else:
+            for i in range(len(percorso_rec) - 1):
+                u = percorso_rec[i]
+                v = percorso_rec[i + 1]
+                w = self._model.G[u][v]["weight"]
                 self._view.lista_visualizzazione_3.controls.append(
-                    ft.Text("Nessun cammino valido trovato.")
+                    ft.Text(f"{u} --> {v} [peso: {w:.2f}]")
                 )
-            else:
-                for i in range(len(percorso_rec) - 1):
-                    u = percorso_rec[i]
-                    v = percorso_rec[i + 1]
-                    w = self._model.G[u][v]["weight"]
-                    self._view.lista_visualizzazione_3.controls.append(
-                        ft.Text(f"{u} --> {v} [peso: {w:.2f}]")
-                    )
-                self._view.lista_visualizzazione_3.controls.append(
-                    ft.Text(f"Peso totale: {peso_rec:.2f}")
-                )
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text(f"Peso totale: {peso_rec:.2f}")
+            )
 
-            self._view.page.update()
+        self._view.page.update()
 
